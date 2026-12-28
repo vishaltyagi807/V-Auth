@@ -20,8 +20,10 @@ Works with standard authenticator QR codes · Syncs through Firebase · Every ac
 <br />
 ![Linux](https://img.shields.io/badge/Linux-x64-FCC624?style=flat-square&logo=linux&logoColor=black)
 ![Android](https://img.shields.io/badge/Android-APK_arm64-3DDC84?style=flat-square&logo=android&logoColor=black)
-![Web](https://img.shields.io/badge/Web-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+[![Web](https://img.shields.io/badge/Web-vauth.varshit.dev-000000?style=flat-square&logo=vercel&logoColor=white)](https://vauth.varshit.dev)
 ![License](https://img.shields.io/badge/License-MIT-123F33?style=flat-square)
+
+### 🌍 [Open the web app: vauth.varshit.dev](https://vauth.varshit.dev)
 
 [Platforms](#-platforms) · [Get Started](#-get-started) · [Features](#-features) · [Security](#-security) · [Architecture](#%EF%B8%8F-architecture) · [Builds](#-builds) · [Troubleshooting](#-troubleshooting)
 
@@ -60,12 +62,14 @@ Works with standard authenticator QR codes · Syncs through Firebase · Every ac
 |---|---|---|
 | 🐧 **Linux** (x64) | Wails, GTK 4, WebKitGTK 6.0 | Builds |
 | 🤖 **Android** (arm64) | Wails, Android WebView | Signed APK builds |
-| 🌍 **Web** | Vite, Vercel | Main flows tested in a Chromium browser |
+| 🌍 **Web** | Vite, Vercel | Live at [vauth.varshit.dev](https://vauth.varshit.dev) |
 | 🪟 **Windows**, 🍎 **macOS**, **iOS** | Wails | Project files included, not yet built or tested |
 
 ---
 
 ## 🚀 Get Started
+
+**Just want to use it?** Open [vauth.varshit.dev](https://vauth.varshit.dev) and create an account. The steps below are for running your own copy. Read [Security](#-security) first to see what is and isn't protected.
 
 ### 📦 1. Install the tools
 
@@ -235,7 +239,7 @@ Without these, release builds use Android's debug key, which the Play Store does
 
 ### 🌍 Vercel
 
-Import the repository and set **Root Directory** to `frontend`. `vercel.json` holds the rest, and no environment variables are needed.
+The live site, [vauth.varshit.dev](https://vauth.varshit.dev), runs on Vercel. To host your own copy, import the repository and set **Root Directory** to `frontend`. `vercel.json` holds the rest, and no environment variables are needed.
 
 ---
 
