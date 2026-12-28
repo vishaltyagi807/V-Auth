@@ -1,0 +1,106 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'com.wails.app'
+    compileSdk = 36
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    defaultConfig {
+        applicationId = "dev.varshit.vauth"
+        minSdk = 21
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
+
+        // Configure supported ABIs
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+    }
+
+    // Release signing settings come from the .env file in the project root (see
+    // .env.example). Environment variables of the same name take priority.
+    def projectRoot = rootProject.file('../..')
+    def dotenv = [:]
+    def dotenvFile = new File(projectRoot, '.env')
+    if (dotenvFile.exists()) {
+        dotenvFile.eachLine('UTF-8') { line ->
+            def match = line =~ /^\s*(?:export\s+)?(\w+)\s*=\s*(.*?)\s*$/
+            if (match) dotenv[match[0][1]] = match[0][2].replaceAll(/^(["'])(.*)\1$/, '$2')
+        }
+    }
+    def signingValue = { name -> (System.getenv(name) ?: dotenv[name])?.trim() }
+
+    def keystorePath = signingValue('ANDROID_KEYSTORE_FILE')
+    if (keystorePath?.startsWith('~/')) keystorePath = System.getProperty('user.home') + keystorePath.substring(1)
+    def hasKeystore = keystorePath as boolean
+    def keystoreFile = !hasKeystore ? null
+            : new File(keystorePath).absolute ? new File(keystorePath) : new File(projectRoot, keystorePath)
+    if (hasKeystore) {
+        def missing = ['ANDROID_KEYSTORE_PASSWORD', 'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD'].findAll { !signingValue(it) }
+        if (missing) throw new GradleException("Release signing: set ${missing.join(', ')} in ${dotenvFile.canonicalPath}")
+        if (!keystoreFile.exists()) throw new GradleException("Release signing: no keystore at ${keystoreFile}")
+    } else {
+        logger.warn("Release signing: ANDROID_KEYSTORE_FILE is not set, so release builds use the debug key.")
+    }
+
+    signingConfigs {
+        // A real keystore can be provided via .env or environment variables; without
+        // one, release builds are signed with the debug keystore so they can
+        // be installed for testing (not suitable for Play Store uploads).
+        release {
+            if (hasKeystore) {
+                storeFile = keystoreFile
+                storePassword = signingValue('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias = signingValue('ANDROID_KEY_ALIAS')
+                keyPassword = signingValue('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig = hasKeystore ? signingConfigs.release : signingConfigs.debug
+        }
+        debug {
+            debuggable = true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    // Source sets configuration
+    sourceSets {
+        main {
+            // JNI libraries are in jniLibs folder
+            jniLibs.srcDirs = ['src/main/jniLibs']
+            // Assets for the WebView
+            assets.srcDirs = ['src/main/assets']
+        }
+    }
+
+    // Packaging options
+    packagingOptions {
+        // Don't strip Go symbols in debug builds
+        doNotStrip '*/arm64-v8a/libwails.so'
+        doNotStrip '*/x86_64/libwails.so'
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'androidx.webkit:webkit:1.9.0'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
+}

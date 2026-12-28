@@ -1,0 +1,29 @@
+# Secrets
+.env
+*.jks
+*.keystore
+
+# Build output
+.task
+.wails
+bin
+frontend/dist
+*.syso
+*.log
+
+# Dependencies
+node_modules
+
+# Mobile builds
+build/android/.gradle
+build/android/build
+build/android/app/build
+build/android/app/src/main/jniLibs
+build/android/local.properties
+build/android/overlay.json
+build/ios/xcode/wails-path.env
+
+# Local tools
+.vercel
+.idea
+.DS_Store

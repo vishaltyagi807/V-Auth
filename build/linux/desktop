@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=V-Auth
+Comment=A V-Auth application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/v-auth %u
+Terminal=false
+Type=Application
+Icon=v-auth
+Categories=Utility;
+StartupWMClass=v-auth
+
+ 
